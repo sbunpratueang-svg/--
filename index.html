@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>เกมแยกขยะ</title>
+
+<style>
+body {
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(135deg,#dff6ff,#fefefe);
+    text-align: center;
+    margin: 0;
+}
+
+h1 {
+    background: #0d6efd;
+    color: white;
+    padding: 15px;
+    margin: 0;
+}
+
+.info {
+    background: white;
+    margin: 15px auto;
+    padding: 10px;
+    width: 90%;
+    max-width: 420px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    font-size: 18px;
+}
+
+.card {
+    width: 260px;
+    height: 260px;
+    background: white;
+    margin: 20px auto;
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card img {
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 10px;
+}
+
+.piles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    width: 90%;
+    max-width: 420px;
+    margin: auto;
+}
+
+.pile {
+    padding: 15px;
+    border-radius: 16px;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+}
+
+#wet { background: #2ecc71; }
+#recycle { background: #3498db; }
+#danger { background: #e74c3c; }
+#general { background: #7f8c8d; }
+
+#result {
+    margin: 12px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.end {
+    background: white;
+    margin: 20px auto;
+    padding: 20px;
+    width: 85%;
+    max-width: 350px;
+    border-radius: 15px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.25);
+}
+
+.restart {
+    margin-top: 15px;
+    padding: 10px 20px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background: #0d6efd;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🗑️ เกมแยกขยะ</h1>
+
+<div class="info">
+⏱️ เวลา: <span id="time">100</span> วินาที |
+✅ ถูกแล้ว: <span id="score">0</span> / 40
+</div>
+
+<div class="card" id="card"></div>
+
+<p>แตะเลือกกองขยะให้ถูก</p>
+
+<div class="piles">
+    <div class="pile" id="wet" onclick="choose('เปียก')">🟢 เปียก</div>
+    <div class="pile" id="recycle" onclick="choose('รีไซเคิล')">🔵 รีไซเคิล</div>
+    <div class="pile" id="danger" onclick="choose('อันตราย')">🔴 อันตราย</div>
+    <div class="pile" id="general" onclick="choose('ทั่วไป')">⚫ ทั่วไป</div>
+</div>
+
+<p id="result"></p>
+<div id="endGame"></div>
+
+<button class="restart" onclick="restartGame()">🔁 เริ่มใหม่</button>
+
+<script>
+const wastes = [
+{img:"https://upload.wikimedia.org/wikipedia/commons/4/4b/Food_waste.jpg", type:"เปียก"},
+{img:"https://upload.wikimedia.org/wikipedia/commons/2/2d/Banana_peel.jpg", type:"เปียก"},
+{img:"https://upload.wikimedia.org/wikipedia/commons/3/3e/Plastic_bottles.jpg", type:"รีไซเคิล"},
+{img:"https://upload.wikimedia.org/wikipedia/commons/0/0c/Aluminium_cans.jpg", type:"รีไซเคิล"},
+{img:"https://upload.wikimedia.org/wikipedia/commons/2/2c/Batteries.jpg", type:"อันตราย"},
+{img:"https://upload.wikimedia.org/wikipedia/commons/9/9b/Aerosol_cans.jpg", type:"อันตราย"},
+{img:"https://upload.wikimedia.org/wikipedia/commons/6/6c/Foam_container.jpg", type:"ทั่วไป"},
+{img:"https://upload.wikimedia.org/wikipedia/commons/9/95/Snack_wrappers.jpg", type:"ทั่วไป"}
+];
+
+while (wastes.length < 40) wastes.push(...wastes);
+
+let current = {};
+let score = 0;
+let time = 100;
+let timer;
+let gameOver = false;
+
+function newCard() {
+    current = wastes[Math.floor(Math.random() * wastes.length)];
+    document.getElementById("card").innerHTML =
+        `<img src="${current.img}">`;
+}
+
+function choose(type) {
+    if (gameOver) return;
+
+    if (type === current.type) {
+        score++;
+        result.innerText = "✅ ถูกต้อง!";
+    } else {
+        result.innerText = "❌ ผิด!";
+    }
+
+    scoreSpan.innerText = score;
+
+    if (score >= 40) {
+        winGame();
+    } else {
+        newCard();
+    }
+}
+
+function winGame() {
+    gameOver = true;
+    clearInterval(timer);
+    endGame.innerHTML = `
+        <div class="end">
+            <h2>🏆 ชนะแล้ว!</h2>
+            <p>คุณแยกขยะครบ <b>40 ใบ</b></p>
+            <p>เหลือเวลา <b>${time}</b> วินาที</p>
+        </div>`;
+}
+
+function loseGame() {
+    gameOver = true;
+    endGame.innerHTML = `
+        <div class="end">
+            <h2>❌ แพ้</h2>
+            <p>แยกได้ <b>${score}</b> / 40 ใบ</p>
+        </div>`;
+}
+
+function startTimer() {
+    timer = setInterval(() => {
+        time--;
+        timeSpan.innerText = time;
+        if (time <= 0 && !gameOver) {
+            clearInterval(timer);
+            loseGame();
+        }
+    }, 1000);
+}
+
+function restartGame() {
+    clearInterval(timer);
+    score = 0;
+    time = 100;
+    gameOver = false;
+    scoreSpan.innerText = score;
+    timeSpan.innerText = time;
+    result.innerText = "";
+    endGame.innerHTML = "";
+    newCard();
+    startTimer();
+}
+
+const result = document.getElementById("result");
+const scoreSpan = document.getElementById("score");
+const timeSpan = document.getElementById("time");
+const endGame = document.getElementById("endGame");
+
+newCard();
+startTimer();
+</script>
+
+</body>
+</html>
